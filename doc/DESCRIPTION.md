@@ -1,14 +1,17 @@
-Find My Device Server implemented in Python using Django.
-Usable for the Andorid App [**FindMyDevice**](https://gitlab.com/Nulide/findmydevice/) by [Nnulide](https://nulide.de/):
+Find My Device (FMD) Server allows you to track and control your Android device remotely.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get FindMyDevice on F-Droid" height="80">](https://f-droid.org/packages/de.nulide.findmydevice/)
+It is the server component for the [FindMyDevice](https://gitlab.com/Nulide/findmydevice/) Android app (available on [F-Droid](https://f-droid.org/packages/de.nulide.findmydevice/)).
 
-[![pytest](https://github.com/YunoHost-Apps/django-fmd_ynh/actions/workflows/pytest.yml/badge.svg?branch=master)](https://github.com/YunoHost-Apps/django-fmd_ynh/actions/workflows/pytest.yml) [![YunoHost apps package linter](https://github.com/YunoHost-Apps/django-fmd_ynh/actions/workflows/package_linter.yml/badge.svg)](https://github.com/YunoHost-Apps/django-fmd_ynh/actions/workflows/package_linter.yml) [![Coverage Status on codecov.io](https://codecov.io/gh/YunoHost-Apps/django-fmd_ynh/branch/master/graph/badge.svg)](https://codecov.io/gh/YunoHost-Apps/django-fmd_ynh)
+### Features
 
-[![django-fmd @ PyPi](https://img.shields.io/pypi/v/django-fmd?label=django-fmd%20%40%20PyPi)](https://pypi.org/project/django-fmd/)
-[![Python Versions](https://img.shields.io/pypi/pyversions/django-fmd)](https://gitlab.com/jedie/django-find-my-device/-/blob/main/pyproject.toml)
-[![License GPL V3+](https://img.shields.io/pypi/l/django-fmd)](https://gitlab.com/jedie/django-find-my-device/-/blob/main/LICENSE)
+- **Locate your device**: View your device's location on a map.
+- **Remote control**: Send commands to your device from the web interface.
+  - Ring the device.
+  - Lock the device.
+  - Take pictures with the front/back camera to see surroundings.
+  - Wipe/Reset the device (factory reset).
+- **View data**: Access photos taken by the device and location history.
 
-Pull requests welcome ;)
+### Integration with YunoHost
 
-This package for YunoHost used [django-yunohost-integration](https://github.com/YunoHost-Apps/django_yunohost_integration)
+- You need to install the FindMyDevice app on your Android device and configure it to point to your server URL.
