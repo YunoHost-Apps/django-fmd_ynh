@@ -30,9 +30,9 @@ class ProjectSetupTestCase(TestCase):
         cls.manifest_cfg = tomllib.loads(manifest_path.read_text(encoding='UTF-8'))
 
     def test_version(self):
-        assert ynh_pkg_version.startswith(
-            upstream_version
-        ), f'{ynh_pkg_version=} does not start with {upstream_version=}'
+        assert ynh_pkg_version.startswith(upstream_version), (
+            f'{ynh_pkg_version=} does not start with {upstream_version=}'
+        )
         self.assertIn('+ynh', ynh_pkg_version)
 
         # pyproject.toml needs a PEP 440 conform version and used "+ynh"

@@ -41,84 +41,40 @@ log_file="${log_path}/${app}.log"
 # HELPERS
 #=================================================
 
-#==================================================================================
-# Until we get a newer Python in YunoHost, see:
-# https://forum.yunohost.org/t/use-newer-python-than-3-9/22568
-#==================================================================================
-PY_REQUIRED_MAJOR=3.11
-
-myynh_install_python() {
-    #
-    # "install_python.py" will compile and install Python from source, if needed:
-    # See: https://github.com/jedie/manageprojects/blob/main/docs/install_python.md
-    #
-    ynh_print_info "Install latest Python v${PY_REQUIRED_MAJOR}..."
-
-    ynh_hide_warnings python3 "$data_dir/install_python.py" -vv ${PY_REQUIRED_MAJOR}
-	py_app_version=$(python3 "$data_dir/install_python.py" ${PY_REQUIRED_MAJOR})
-
-	# Print some version information:
-	ynh_print_info "Python version: $($py_app_version -VV)"
-	ynh_print_info "Pip version: $($py_app_version -m pip -V)"
-}
-myynh_setup_python() {
-    #
-    # "setup_python.py" will download and setup redistributable Python from [1] if needed.
-    # [1] https://github.com/indygreg/python-build-standalone/
-    # See: https://github.com/jedie/manageprojects/blob/main/docs/setup_python.md
-    #
-    ynh_print_info "Setup latest Python v${PY_REQUIRED_MAJOR}..."
-
-    ynh_hide_warnings ynh_exec_as_app python3 "$data_dir/setup_python.py" -vv ${PY_REQUIRED_MAJOR}
-	py_app_version=$(ynh_exec_as_app python3 "$data_dir/setup_python.py" ${PY_REQUIRED_MAJOR})
-
-	# Print some version information:
-	ynh_print_info "Python version: $($py_app_version -VV)"
-	ynh_print_info "Pip version: $($py_app_version -m pip -V)"
-}
-#==================================================================================
-#==================================================================================
-
-myynh_create_venv() {
-    ynh_print_info "Setup Python virtualenv for $app ..."
-    local venv_flag=$1
-
-    # Create a virtualenv with python installed by myynh_install_python():
-    ynh_exec_as_app $py_app_version -m venv $venv_flag --upgrade-deps "$data_dir/.venv"
-
-    # Print some version information:
-    ynh_print_info "venv Python version: $($data_dir/.venv/bin/python3 -VV)"
-    ynh_print_info "venv Pip version: $($data_dir/.venv/bin/python3 -m pip -V)"
-
-    ynh_print_info "Install $app dependencies in virtualenv..."
-    ynh_exec_as_app $data_dir/.venv/bin/pip3 install --upgrade pip wheel setuptools
-
-    ynh_print_info "Install $app requirements into Python virtualenv..."
-
-    ynh_exec_as_app $data_dir/.venv/bin/pip3 install -r "$data_dir/requirements.txt"
-}
-
 myynh_setup_python_venv() {
-    ynh_print_info "Setup Python interpreter for $app..."
-    #
-    # Install/Setup newer Python Interpreter, if needed.
-    # Discuss here:
-    # https://forum.yunohost.org/t/use-newer-python-than-3-9/22568/17
-    #
-    if [ "$update_python" = "SETUP" ]; then
-        myynh_setup_python
-    elif  [ "$update_python" = "INSTALL" ]; then
-        myynh_install_python
-    fi
+    ynh_print_info "Get latest uv via pipx for $app ..."
 
-    # Try to reuse existing venv (call without --clear flag)
-    if ! myynh_create_venv ""; then
-        # If there was an error: Recreate the venv by call with --clear flag
-        ynh_print_warn "Recreate $app virtualenv..."
-        myynh_create_venv "--clear"
-    else
-        ynh_print_info "Existing $app virtualenv reused, ok."
-    fi
+    export PIPX_HOME="/opt/pipx"
+    export PIPX_BIN_DIR="/usr/local/bin"
+    export PATH="$PIPX_BIN_DIR:$PATH"
+
+    which pipx
+    pipx install uv --force 2>&1
+    pipx upgrade uv --force 2>&1
+    which uv
+    uv --version
+
+    # The major Python version that should be upgrades and used:
+    export UV_PYTHON="3.14"
+
+    cd "$data_dir"
+
+    ynh_print_info "Install/upgrade Python $UV_PYTHON via uv"
+    ynh_exec_as_app uv python install --upgrade $UV_PYTHON 2>&1
+    ynh_exec_as_app uv python list
+
+    ynh_print_info "Create a virtualenv"
+    ynh_exec_as_app uv venv --python $UV_PYTHON --clear "$data_dir/.venv" 2>&1
+    ynh_print_info "Install Python packages from pylock.toml in virtualenv"
+    ynh_exec_as_app uv pip sync "$data_dir/pylock.toml" 2>&1
+
+    ynh_print_info "venv Python version: $($data_dir/.venv/bin/python3 -VV)"
+    ynh_print_info "venv django-admin --version: $($data_dir/.venv/bin/django-admin --version)"
+    ynh_print_info "venv gunicorn --version: $($data_dir/.venv/bin/gunicorn --version)"
+
+    # The Django app worked in the venv?
+    ynh_print_info "manage.py --version: $($data_dir/manage.py --version)"
+    ynh_print_info "manage.py check: $($data_dir/manage.py check)"
 }
 
 myynh_setup_log_file() {

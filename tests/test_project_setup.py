@@ -3,7 +3,6 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Optional
 from urllib.parse import ParseResult, urlparse
 
 import findmydevice
@@ -25,13 +24,11 @@ def assert_file_contains_string(file_path, string):
     raise AssertionError(f'File {file_path} does not contain {string!r} !')
 
 
-def get_gitlab_version_tag(gitlab_project_url: str) -> Optional[Version]:
+def get_gitlab_version_tag(gitlab_project_url: str) -> Version | None:
     """
     Returns the last non-prerelease Version objects from gitlab tags.
     """
-    assert gitlab_project_url.startswith(
-        'https://gitlab.com/'
-    ), f'No gitlab Project url: {gitlab_project_url!r}'
+    assert gitlab_project_url.startswith('https://gitlab.com/'), f'No gitlab Project url: {gitlab_project_url!r}'
 
     result: ParseResult = urlparse(gitlab_project_url)
     path = result.path  # e.g.: '/jedie/django-find-my-device/'
@@ -46,9 +43,7 @@ def get_gitlab_version_tag(gitlab_project_url: str) -> Optional[Version]:
         if ver_obj.base_version and not ver_obj.is_prerelease:
             return ver_obj
 
-    raise AssertionError(
-        f'No version found from gitlab tags: {tag_url} (check: {gitlab_project_url})'
-    )
+    raise AssertionError(f'No version found from gitlab tags: {tag_url} (check: {gitlab_project_url})')
 
 
 def assert_gitlab_project_version(current_version: str, gitlab_project_url: str) -> None:
@@ -58,8 +53,7 @@ def assert_gitlab_project_version(current_version: str, gitlab_project_url: str)
     current_ver_obj = Version(current_version)
     gitlab_ver = get_gitlab_version_tag(gitlab_project_url=gitlab_project_url)
     assert gitlab_ver <= current_ver_obj, (
-        f'Current version from {gitlab_project_url} is: {gitlab_ver}'
-        f' but current package version is: {current_ver_obj}'
+        f'Current version from {gitlab_project_url} is: {gitlab_ver} but current package version is: {current_ver_obj}'
     )
 
 

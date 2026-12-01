@@ -1,17 +1,19 @@
 ---
 name: Bug report
-about: When creating a bug report, please use the following template to provide all the relevant information and help debugging efficiently.
+about: When filing a bug report, use this template to provide all relevant info to help debugging efficiently.
 
 ---
 
 **How to post a meaningful bug report**
+
 1. *Read this whole template first.*
 2. *Determine if you are on the right place:*
-   - *If you were performing an action on the app from the webadmin or the CLI (install, update, backup, restore, change_url...), you are on the right place!*
-   - *Otherwise, the issue may be due to the app itself. Refer to its documentation or repository for help.*
+   - *App action from the webadmin or CLI (install, update, backup, restore,
+     change_url...): you are in the right place!*
+   - *Otherwise, the issue may be due to the app itself: see its docs or repository.*
    - *When in doubt, post here and we will figure it out together.*
 3. *Delete the italic comments as you write over them below, and remove this guide.*
---- 
+---
 
 ### Describe the bug
 
@@ -19,22 +21,23 @@ about: When creating a bug report, please use the following template to provide 
 
 ### Context
 
-- Hardware: *VPS bought online / Old laptop or computer / Raspberry Pi at home / Internet Cube with VPN / Other ARM board / ...*
+- Hardware: *VPS bought online / Old laptop or computer / Raspberry Pi at home /
+  Internet Cube with VPN / Other ARM board / ...*
 - YunoHost version: x.x.x
-- I have access to my server: *Through SSH | through the webadmin | direct access via keyboard / screen | ...*
-- Are you in a special context or did you perform some particular tweaking on your YunoHost instance?: *no / yes*
+- Server access: *Through SSH | through the webadmin | direct access via keyboard / screen | ...*
+- Special context or tweaking on your YunoHost instance?: *no / yes*
   - If yes, please explain:
 - Using, or trying to install package version/branch:
-- If upgrading, current package version: *can be found in the admin, or with `yunohost app info $app_id`*
+- If upgrading, current package version: *in the admin, or via `yunohost app info $app_id`*
 
 ### Steps to reproduce
 
-- *If you performed a command from the CLI, the command itself is enough. For example:*
+- *CLI command performed? The command itself is enough, e.g.:*
     ```sh
     sudo yunohost app install the_app
     ```
-- *If you used the webadmin, please perform the equivalent command from the CLI first.*
-- *If the error occurs in your browser, explain what you did:*
+- *Used the webadmin? Run the equivalent CLI command first.*
+- *Error in your browser? Explain what you did:*
    1. *Go to '...'*
    2. *Click on '...'*
    3. *Scroll down to '...'*
@@ -42,14 +45,17 @@ about: When creating a bug report, please use the following template to provide 
 
 ### Expected behavior
 
-*A clear and concise description of what you expected to happen. You can remove this section if the command above is enough to understand your intent.*
+*Clear, concise description of what you expected. Remove this section if the command above makes your intent clear.*
 
 ### Logs
 
-*When an operation fails, YunoHost provides a simple way to share the logs.*
-- *In the webadmin, the error message contains a link to the relevant log page. On that page, you will be able to 'Share with Yunopaste'. If you missed it, the logs of previous operations are also available under Tools > Logs.*
-- *In command line, the command to share the logs is displayed at the end of the operation and looks like `yunohost log display [log name] --share`. If you missed it, you can find the log ID of a previous operation using `yunohost log list`.*
+*On failure, YunoHost makes sharing logs easy:*
+- *Webadmin: the error message links to the log page, where you can 'Share with
+  Yunopaste'. Missed it? Previous operations' logs: Tools > Logs.*
+- *CLI: the share command is shown at the end of the operation and looks like
+  `yunohost log display [log name] --share`. Missed it? Find a previous operation's
+  log ID with `yunohost log list`.*
 
-*After sharing the log, please copypaste directly the link provided by YunoHost (to help readability, no need to copypaste the entire content of the log here, just the link is enough...)*
+*After sharing, paste the YunoHost link directly here: the link is enough, no need to paste the whole log.*
 
-*If applicable and useful, add screenshots to help explain your problem.*
+*Screenshots welcome if they help explain the problem.*

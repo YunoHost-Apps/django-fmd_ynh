@@ -8,11 +8,17 @@ __pycache__
 *.orig
 
 !.github
+!.gitlab-ci.yml
+!.forgejo
 !.run
 !.editorconfig
 !.gitignore
+!.vibe
 !.gitkeep
 !/doc/screenshots/.gitkeep
 
 secret.txt
 /local_test/
+
+# Don't check the current development lock file into the repository:
+uv.lock

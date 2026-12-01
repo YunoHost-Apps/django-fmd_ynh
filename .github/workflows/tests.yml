@@ -12,16 +12,20 @@ on:
   schedule:
     - cron: '0 8 * * *'
 
+env:
+  NO_AUTO_UV_UPGRADE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONWARNINGS: 'always'
+  UV_CACHE_DIR: '${{ github.workspace }}/.cache/uv'
+
 jobs:
   test:
+    name: 'Python ${{ matrix.python-version }}'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: [
-          # '3.14', not supported, until we can update to Django >=5.2
-          '3.13', '3.12', '3.11'
-        ]
+        python-version: ['3.14', '3.13', '3.12']
     steps:
     - name: Checkout
       run: |
@@ -29,17 +33,25 @@ jobs:
         git clone https://github.com/$GITHUB_REPOSITORY.git .
         git fetch origin $GITHUB_SHA:temporary-ci-branch
         git checkout $GITHUB_SHA || (git fetch && git checkout $GITHUB_SHA)
-    - name: 'fetch master'
-      run: |
-        git fetch origin master
+
+    - name: Cache uv
+      uses: actions/cache@main
+      with:
+        path: .cache/uv
+        key: ${{ runner.os }}-uv-${{ hashFiles('uv.lock', 'pyproject.toml', 'conf/pylock.toml') }}
 
     - name: 'Set up Python ${{ matrix.python-version }}'
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@main
       # https://github.com/marketplace/actions/setup-python
       with:
         python-version: '${{ matrix.python-version }}'
         cache: 'pip' # caching pip dependencies
-        cache-dependency-path: '**/requirements.*.txt'
+
+    - name: Install uv and set the Python version
+      # https://docs.astral.sh/uv/guides/integration/github/#multiple-python-versions
+      uses: astral-sh/setup-uv@main
+      with:
+        python-version: ${{ matrix.python-version }}
 
     - name: 'Bootstrap dev venv'
       # The first CLI call will create the .venv
@@ -50,22 +62,27 @@ jobs:
       run: |
         ./dev-cli.py --help
 
-    - name: 'Run pip-audit'
+    - name: 'Run uv audit'
       run: |
-        ./dev-cli.py pip-audit
+        ./dev-cli.py uv-audit
 
     - name: 'Run tests with Python v${{ matrix.python-version }}'
-      env:
-        PYTHONUNBUFFERED: 1
-        PYTHONWARNINGS: always
       run: |
         .venv/bin/coverage erase
         ./dev-cli.py coverage
 
     - name: 'Upload coverage report'
-      uses: codecov/codecov-action@v4
+      uses: codecov/codecov-action@main
       # https://github.com/marketplace/actions/codecov
       with:
         fail_ci_if_error: false
         verbose: true
+
+    - name: 'Upload coverage.xml artifact'
+      if: always()
+      uses: actions/upload-artifact@main
+      with:
+        name: coverage-python-${{ matrix.python-version }}
+        path: coverage.xml
+        retention-days: 7
 

@@ -10,7 +10,7 @@ from cli_base.cli_tools.verbosity import MAX_LOG_LEVEL, setup_logging
 from django.core.management.commands.test import Command as DjangoTestCommand
 from django_yunohost_integration.local_test import CreateResults, create_local_test
 from django_yunohost_integration.path_utils import get_project_root
-from rich import print  # noqa
+from rich import print
 from typeguard import install_import_hook
 
 
@@ -23,7 +23,7 @@ def pre_configure_tests() -> None:
 
     # Hacky way to display more "assert"-Context in failing tests:
     _MIN_MAX_DIFF = unittest.util._MAX_LENGTH - unittest.util._MIN_DIFF_LEN
-    unittest.util._MAX_LENGTH = int(os.environ.get('UNITTEST_MAX_LENGTH', 300))
+    unittest.util._MAX_LENGTH = int(os.environ.get('UNITTEST_MAX_LENGTH') or 2000)
     unittest.util._MIN_DIFF_LEN = unittest.util._MAX_LENGTH - _MIN_MAX_DIFF
 
     # Deny any request via docket/urllib3 because tests they should mock all requests:

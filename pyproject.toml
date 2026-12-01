@@ -41,11 +41,44 @@ dev = [
     "ruff", # https://github.com/astral-sh/ruff
     "codespell",  # https://github.com/codespell-project/codespell
     "EditorConfig",  # https://github.com/editorconfig/editorconfig-core-py
-    "pip-audit",  # https://github.com/pypa/pip-audit
     "mypy",  # https://github.com/python/mypy
     "twine",  # https://github.com/pypa/twine
     "typeguard",  # https://github.com/agronholm/typeguard/
 ]
+
+[tool.uv]
+# Don't install bleed-edge versions of dependencies, to avoid undetected issues and supply chain attacks.
+exclude-newer = "1 week"
+# soupsieve <4.0.0 has known CVEs (fixed in 4.0.0), force the fixed version for all Python markers:
+constraint-dependencies = ["soupsieve>=4.0.0"]
+
+[tool.uv.exclude-newer-package]
+# Exclude own packages from the "exclude-newer" rule and
+# add external packages temporarily to fix known issues or current CVEs
+cryptography = "2026-08-08T12:00:00Z"
+# Own projects:
+cli-base-utilities = false
+django_fmd = "2026-08-08T13:00:00Z"
+django_yunohost_integration = "2026-08-08T15:00:00Z"
+django-tools = "2026-08-08T12:00:00Z"
+manage_django_project = "2026-08-08T12:22:00Z"
+cmd2 = "2026-08-08T12:00:00Z"
+
+
+[tool.cli_base.uv_audit]
+ignore-vuln=[
+    # Django is pinned to <5.2, because >=5.2 requires PostgreSQL >=14, but YunoHost v12 ships PostgreSQL 13.
+    # All fixed in Django 5.2.15+ / 6.x only, so they cannot be fixed while staying on Django 5.1:
+    "PYSEC-2026-3717",  # https://nvd.nist.gov/vuln/detail/CVE-2026-15830
+    "PYSEC-2026-199",  # https://nvd.nist.gov/vuln/detail/CVE-2026-6873
+    "PYSEC-2026-2092",  # https://nvd.nist.gov/vuln/detail/CVE-2026-53878
+    "PYSEC-2026-201",  # https://nvd.nist.gov/vuln/detail/CVE-2026-8404
+    "PYSEC-2026-198",  # https://nvd.nist.gov/vuln/detail/CVE-2026-48587
+    "PYSEC-2026-2090",  # https://nvd.nist.gov/vuln/detail/CVE-2026-48588
+    "PYSEC-2026-4035",  # GeoDjango GDAL raster parsing
+    "PYSEC-2026-2091",  # GDALRaster heap over-read
+]
+
 
 [project.urls]
 Documentation = "https://github.com/YunoHost-Apps/django-fmd_ynh"
@@ -69,14 +102,6 @@ include = ["django_fmd_ynh*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "django_fmd_ynh.__version__"}
-
-
-[tool.cli_base.pip_audit]
-# https://github.com/jedie/cli-base-utilities/blob/main/docs/pip_audit.md
-requirements=["requirements.dev.txt"]
-strict=true
-require_hashes=true
-ignore-vuln=[]
 
 
 [tool.ruff]
@@ -112,6 +137,7 @@ concurrency = ["multiprocessing"]
 source = ['.']
 command_line = './dev-cli.py test'
 disable_warnings = ["couldnt-parse"]
+data_file = ".coverage_data/.coverage"
 
 [tool.coverage.report]
 omit = ['.*', '*/tests/*']
@@ -135,32 +161,12 @@ plugins = []
 exclude = ['.venv', 'tests']
 
 
-[manageprojects] # https://github.com/jedie/manageprojects
-initial_revision = "1f3a70e"
-initial_date = 2024-05-21T21:22:39+02:00
-cookiecutter_template = "https://github.com/jedie/cookiecutter_templates/"
-cookiecutter_directory = "yunohost_django_package"
-applied_migrations = [
-    "2cdc1d8", # 2024-08-25T19:00:41+02:00
-    "6fa011a", # 2024-09-07T11:11:40+02:00
-    "ac28103", # 2025-10-25T19:03:33+02:00
-    "603fe82", # 2025-10-31T22:37:58+01:00
+[vibe_template]
+# The source template repo the project was derived from: https://codeberg.org/jedie/vibe-template
+template = "https://codeberg.org/jedie/vibe-template"
+# The template directory inside that repo.
+path = "source_templates/yunohost_django_package"
+# Revisions of the template repo already applied to the project, oldest first.
+applied_revisions = [
+    "93747bdca6563c840e1ec145a2a0e87333a2559c",
 ]
-
-[manageprojects.cookiecutter_context.cookiecutter]
-project_name = "django-fmd"
-full_name = "Jens Diemer"
-github_username = "jedie"
-author_email = "git@jensdiemer.de"
-upstream_pkg_name = "django-fmd"
-upstream_url = "https://gitlab.com/jedie/django-find-my-device"
-upstream_pkg_app_name = "findmydevice"
-upstream_pkg_project_name = "findmydevice_project"
-ynh_app_pkg_name = "django_fmd_ynh"
-ynh_app_url = "https://github.com/YunoHost-Apps/django-fmd_ynh"
-bug_tracker_url = "https://gitlab.com/jedie/django-find-my-device/-/issues"
-upstream_version = "0.4.0"
-ynh_version = "+ynh2"
-package_description = "YunoHost app package for https://gitlab.com/jedie/django-find-my-device"
-license = "GPL-3.0-or-later"
-_template = "https://github.com/jedie/cookiecutter_templates/"

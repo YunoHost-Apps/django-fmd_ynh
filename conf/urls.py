@@ -10,12 +10,11 @@ assert not settings.PATH_URL, f'App must installed on domain root! Not here: {se
 
 # Installed to domain root, without a path prefix
 # Just use the default project urls.py
-from findmydevice_project.urls import urlpatterns  # noqa
+from findmydevice_project.urls import urlpatterns
 
 
 urlpatterns = [
     path('admin/sso-login/', SSOwatLoginRedirectView.as_view(), name='ssowat-login'),
-    #
     *urlpatterns,
     #
     # TODO: Serve from nginx server:

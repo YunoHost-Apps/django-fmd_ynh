@@ -1,0 +1,69 @@
+# Forgejo Actions CI for the 'yunohost_django_package' source template example project:
+# run the local Django test suite (same as the root test-yunohost_django_package.py helper).
+# The node image is required: the runner executes `uses:` actions with node inside the
+# job container. git is included; python3 (for the test helpers) is installed via apt,
+# uv via pipx with PIPX_BIN_DIR=/usr/local/bin so uv/uvx are on PATH for later steps.
+# Pushes are limited to the default branch so a branch with an open PR does not run
+# a duplicate pipeline next to the pull_request one.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  NO_AUTO_UV_UPGRADE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONWARNINGS: 'always'
+  UV_CACHE_DIR: '${{ github.workspace }}/.cache/uv'
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    container: node:latest
+    env:
+      # Each `run:` step is a fresh non-login shell in the container, so pipx's default
+      # ~/.local/bin is not on PATH (pipx ensurepath would not persist). Install the
+      # uv/uvx binaries into /usr/local/bin, which is always on PATH.
+      PIPX_BIN_DIR: /usr/local/bin
+      # Run the tests under the matrix Python version (uv creates the project venv).
+      UV_PYTHON: ${{ matrix.python-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.13', '3.14']
+    steps:
+      - uses: actions/checkout@main
+        with:
+          # Full history incl. tags: the test suite generates the README history
+          # from the git tags and branches.
+          fetch-depth: 0
+      - name: Ensure a local "main" branch exists
+        # The tests look up the main branch by name, but a pull request checkout is
+        # a detached HEAD without any local branches (same reason the GitHub
+        # workflow clones manually, see .github/workflows/tests.yml).
+        run: git branch main origin/main 2>/dev/null || true
+      - name: Cache uv
+        uses: actions/cache@main
+        with:
+          path: .cache/uv
+          key: ${{ runner.os }}-uv-${{ hashFiles('uv.lock', 'pyproject.toml', 'conf/pylock.toml') }}
+      - run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends python3 python3-venv pipx
+      - run: pipx install uv
+      - run: |
+          uv venv --quiet .venv
+          uv pip sync --quiet conf/pylock.toml
+          .venv/bin/coverage erase
+          ./dev-cli.py version
+          ./dev-cli.py coverage
+      - name: Upload coverage.xml artifact
+        if: always()
+        uses: actions/upload-artifact@main
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 7

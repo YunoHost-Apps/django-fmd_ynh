@@ -1,11 +1,12 @@
 """
-    Special pytest init:
+Special pytest init:
 
-        - Build a "local_test" YunoHost installation
-        - init Django with this local test installation
+    - Build a "local_test" YunoHost installation
+    - init Django with this local test installation
 
-    So the pytests will run against this local test installation
+So the pytests will run against this local test installation
 """
+
 import os
 import sys
 from pathlib import Path
